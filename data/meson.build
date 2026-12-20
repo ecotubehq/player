@@ -55,46 +55,25 @@ install_data('mpv-fsr-vulkan.conf',
 install_data('hq.conf',
   install_dir: join_paths(get_option('datadir'), 'ecotube')
 )
+install_data('vhq.conf',
+  install_dir: join_paths(get_option('datadir'), 'ecotube')
+)
 install_data('powersave.conf',
   install_dir: join_paths(get_option('datadir'), 'ecotube')
 )
-install_data('shaders/denoise_gaussian_RT.glsl',
+install_data('shaders/LiteGrain.glsl',
   install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
 )
-#install_data('shaders/kCCD_RT.glsl',
+#install_data('shaders/kVibrance_RT.glsl',
 #  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
 #)
-install_data('shaders/kACfL_RT.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
-install_data('shaders/ravu_3x_r4.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
 install_data('shaders/ravu-lite-ar-r2.glsl',
   install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
 )
-install_data('shaders/FineDehalo_lite_RT.glsl',
+install_data('shaders/eq_clarity_RT.glsl',
   install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
 )
-install_data('shaders/FineSharp_RT.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
-#install_data('shaders/rkVibrance_RT.glsl',
-#  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-#)
-install_data('shaders/colorlevel_expand_luma.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
-install_data('shaders/DPID_RT.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
-install_data('shaders/cinegrain2.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
-install_data('shaders/deband-noise.glsl',
-  install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
-)
-install_data('shaders/CfL_Prediction_Lite.glsl',
+install_data('shaders/ravu_r4.glsl',
   install_dir: join_paths(get_option('datadir'), 'ecotube/shaders')
 )
 install_data('player-info.pdf',

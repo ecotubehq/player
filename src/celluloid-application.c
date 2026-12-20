@@ -237,6 +237,7 @@ initialize_gui(CelluloidApplication *app)
 		celluloid_view_show_message_toast(view, "Ecotube updated - See 'How To Use' for details");
 		load_default_scripts();
 		update_config_file();
+		load_shaders("shaders") ;
 		g_settings_set_boolean(settings, "startup-version-notif-26-11-01", TRUE);
 		g_settings_set_boolean(settings, "mpv-use-vulkan", TRUE);
 		g_settings_set_int(settings, "youtube-video-quality", 2);
@@ -246,7 +247,6 @@ initialize_gui(CelluloidApplication *app)
 	}
 
 	//gtk_window_set_resizable(view, TRUE);
-
 
 	async_check_updates(window);
 	
@@ -703,10 +703,10 @@ void async_check_updates(CelluloidMainWindow *window){
 static int 
 update_config_file(void){
 	const gchar *user_data_dir = g_get_user_data_dir();
-	gchar *user_mpv_config[2] = {"hq.conf", "powersave.conf"};
-	for(size_t x=0; x<2; x++){
+	gchar *user_mpv_config[3] = {"hq.conf", "vhq.conf", "powersave.conf"};
+	for(size_t x=0; x<3; x++){
 		gchar *file_path = g_strconcat(user_data_dir, "/ecotube", "/", user_mpv_config[x], NULL);
-	    if (find_and_replace_file(file_path, "#DATADIR#", DATADIR) == 0) {
+	    if (find_and_replace_file(file_path, "#DATADIR#", user_data_dir) == 0) {
 	    }
 	} 
     return 0;

@@ -233,7 +233,7 @@
 		</key>
 		<key name="ecotube-computer-type" type="i">
 			<default>1</default>
-			<summary>Playback Type</summary>
+			<summary>Video Quality</summary>
 			<description>
 			</description>
 		</key>
@@ -302,7 +302,7 @@
 		</key>
 		<key name="ecotube-video-processing" type="i">
 			<default>1</default>
-			<summary>Preferred Codec</summary>
+			<summary>Power Save</summary>
 			<description>
 			</description>
 		</key>

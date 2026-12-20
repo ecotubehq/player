@@ -32,3 +32,6 @@ replace_in_line(char *line, const char *old_str, const char *new_str, FILE *out)
 
 int 
 find_and_replace_file(const char *filename, const char *old_str, const char *new_str);
+
+gboolean 
+load_shaders(char *folder_name);

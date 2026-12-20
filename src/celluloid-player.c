@@ -1699,6 +1699,7 @@ load_user_preference(CelluloidMpv *mpv){
 	gchar *selected_v_codec= v_codec[g_settings_get_int(settings, "youtube-video-codec")];
 	gchar *selected_v_output= v_output[g_settings_get_int(settings, "youtube-video-output")];
 	gint playback_type = g_settings_get_int(settings, "ecotube-computer-type");
+	gboolean is_power_save = g_settings_get_int(settings, "ecotube-video-processing") == 1 ? TRUE : FALSE;
 	gint playback_quality = g_settings_get_int(settings, "ecotube-computer-quality");
 
 	if(g_settings_get_boolean(settings, "ecotube-audio-only")){
@@ -1736,55 +1737,39 @@ load_user_preference(CelluloidMpv *mpv){
 	celluloid_mpv_set_option_string(mpv, "osd-fonts-dir", script_font_dir);
 
 
-
-	if(g_settings_get_int(settings, "youtube-video-quality") == 0){
-		g_string_append_printf(user_buffer, " ytdl-format=(bv*[height=%s][vcodec~='%s']+"\
-		"ba/bv*[height=144][vcodec~='%s']+ba/bv*[height=144]+ba/bv*[height<=%s][vcodec~='vp']+ba/(wv*+ba/b)[height<=%s]/bv*[height<500][vcodec~='vp9']+ba/bv*[height<=600]/bv*/(wv*+ba/b))[protocol^=http]",
-		selected_v_quality, first_codec, second_codec, selected_v_quality, selected_v_quality);
-	}else if(g_settings_get_int(settings, "youtube-video-quality") == 1){
-		g_string_append_printf(user_buffer, " ytdl-format=(bv*[height=240][vcodec~='%s']+ba/bv*[height=240]+ba/"\
-			"bv*[height=360]+ba/bv*[height<500][vcodec~='vp9']+ba/bv*[height>=240]+ba/wv*[height<240]+ba/wv*+ba/bv*+ba/bv*[height<=600]/bv*/b)[protocol^=http]",
-			first_codec);
-	}else if(g_settings_get_int(settings, "youtube-video-quality") == 2){
-		g_string_append_printf(user_buffer, " ytdl-format=(bv*[height=%s][vcodec~='%s']+"\
-		"ba/bv*[height=360][vcodec~=%s]+ba/bv*[height=360]+ba/bv*[height<500][vcodec~='vp9']+ba/bv*[height>=%s]+ba/(wv*+ba/b)[height<=%s]/(wv*+ba/b)/bv*)[protocol^=http]",
-		selected_v_quality, first_codec, second_codec, selected_v_quality, selected_v_quality);
-	}else if(g_settings_get_int(settings, "youtube-video-quality") == 3){
-		g_string_append_printf(user_buffer, " ytdl-format=(bv*[height=%s][vcodec~='%s']+"\
-		"ba/bv*[height=480][vcodec~=%s]+ba/bv*[height=480]+ba/bv*[height<500][vcodec~='vp9']+ba/bv*[height<=?720]+ba/bv*[height<=%s][vcodec~='vp']+"\
-		"ba/(wv*+ba/b)[height<=%s]/(wv*+ba/b)/bv*/b)[protocol^=http]%s", 
-		selected_v_quality, first_codec, second_codec, selected_v_quality, selected_v_quality,
-		allow_hdr ?"":"[format_id!*=hdr]");
-	}else{
-		g_string_append_printf(user_buffer, " ytdl-format=(bv*[height=%s][vcodec~='%s']+"\
-		"ba/bv*[height=720][vcodec~='%s']+ba/bv*[height=720]+ba/bv*[height<=%s][vcodec~='vp']+"\
-		"ba/(wv*+ba/b)[height<=%s]/(wv*+ba/b)/bv*/b)[protocol^=http]%s",
-		selected_v_quality, first_codec, second_codec, selected_v_quality, selected_v_quality,
-		allow_hdr ?"":"[format_id!*=hdr]");
-	}
-	if(!g_settings_get_boolean(settings, "ecotube-video-noise")){
-		//g_string_append_printf(user_buffer, " vf=format:film-grain=no");
-	}
-	if(playback_type == 0){
-		gchar *mpv_conf = g_strconcat("file://", user_data_dir, "/ecotube", is_plugged() ? "/hq.conf" : "/powersave.conf", NULL);
-		GFile *file = g_file_new_for_uri(mpv_conf);
-		gchar *path = g_file_get_path(file);
-
-		//gchar *shader_folder = g_strconcat(DATADIR, "/ecotube", "shaders", NULL);
-		//const char *shader_path = "colorlevel_expand_luma.glsl";
-		//g_string_append_printf(user_buffer, " glsl-shaders=%s/%s", shader_folder, shader_path);
-
-		celluloid_mpv_load_config_file(mpv, "");
-		celluloid_mpv_load_config_file(mpv, path);
-
-	}else{
-		gchar *mpv_conf = g_strconcat("file://", user_data_dir, "/ecotube", "/hq.conf", NULL);
+	if(is_power_save && !plugged)
+	{
+		g_string_append_printf(user_buffer, " ytdl-format=(((bestvideo[vcodec^=av01]/bestvideo[vcodec^=vp9]/worstvideo[vcodec^=avc1]/worstvideo)[height=%s]"\
+			"[fps<=30]+(bestaudio[abr<=60][acodec^=opus]/bestaudio))/last)", selected_v_quality);
+		gchar *mpv_conf = g_strconcat("file://", user_data_dir, "/ecotube", "/powersave.conf", NULL);
 		GFile *file = g_file_new_for_uri(mpv_conf);
 		gchar *path = g_file_get_path(file);
 
 		celluloid_mpv_load_config_file(mpv, "");
 		celluloid_mpv_load_config_file(mpv, path);		
 	}
+	else if(playback_type == 0)
+	{
+		g_string_append_printf(user_buffer, " ytdl-format=(((bestvideo[vcodec^=av1]/bestvideo[vcodec^=vp9]/worstvideo[vcodec^=avc1]/worstvideo)[height>0][height<=%s]"\
+			"[fps<=30]+(bestaudio[abr<=60][acodec^=opus]/bestaudio))/last)", selected_v_quality);
+		gchar *mpv_conf = g_strconcat("file://", user_data_dir, "/ecotube", "/hq.conf", NULL);
+		GFile *file = g_file_new_for_uri(mpv_conf);
+		gchar *path = g_file_get_path(file);
+
+		celluloid_mpv_load_config_file(mpv, "");
+		celluloid_mpv_load_config_file(mpv, path);
+	}else
+	{
+		g_string_append_printf(user_buffer, " ytdl-format=(((bestvideo[vcodec^=av01]/bestvideo[vcodec^=vp9]/worstvideo[vcodec^=avc1]/worstvideo)[height>0][height<=%s]"\
+			"[fps<=30]+(bestaudio[abr<=60][acodec^=opus]/bestaudio))/last)", selected_v_quality);
+		gchar *mpv_conf = g_strconcat("file://", user_data_dir, "/ecotube", "/vhq.conf", NULL);
+		GFile *file = g_file_new_for_uri(mpv_conf);
+		gchar *path = g_file_get_path(file);
+
+		celluloid_mpv_load_config_file(mpv, "");
+		celluloid_mpv_load_config_file(mpv, path);
+	}
+
 
 	//g_string_append_printf(user_buffer, " ytdl-raw-options=throttled-rate=1");
 	return user_buffer->str;

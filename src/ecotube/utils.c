@@ -42,6 +42,7 @@ load_default_scripts(){
         {"material-design-icons.ttf", script_font_dir},
         {"mpv-reload.lua", scripts_dir},
         {"hq.conf", user_data_dir},
+        {"vhq.conf", user_data_dir},
         {"powersave.conf", user_data_dir},
         {NULL, NULL}
     };
@@ -87,6 +88,80 @@ load_default_scripts(){
     g_free(script_opts_dir);
     g_free(script_font_dir);
 
+}
+
+gboolean load_shaders(char *folder_name) {
+
+    GError *error = NULL;
+
+    gchar *user_data_dir = g_strconcat(g_get_user_data_dir(), "/ecotube", NULL);
+    gchar *subdir = g_strconcat("ecotube", "/", folder_name, NULL);
+    gchar *src_path  = g_build_filename(DATADIR, subdir, NULL );
+    gchar *dest_path = g_build_filename(user_data_dir, folder_name, NULL );
+
+    GFile *source  = g_file_new_for_path(src_path);
+    GFile *destination  = g_file_new_for_path(dest_path);
+
+    GError *local_error = NULL;
+    if (!g_file_make_directory_with_parents(destination, NULL, &local_error)) {
+        if (!g_error_matches(local_error, G_IO_ERROR, G_IO_ERROR_EXISTS)) {
+            //g_propagate_error(error, local_error);
+            g_error("Failed to access files:%s", error->message);
+            return FALSE;
+        }
+        g_clear_error(&local_error);
+    }
+
+    GFileEnumerator *enumerator = g_file_enumerate_children(
+        source,
+        G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_TYPE,
+        G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
+        NULL,
+        &error
+    );
+    if (!enumerator) return FALSE;
+
+    GFileInfo *info = NULL;
+    gboolean success = TRUE;
+
+    while ((info = g_file_enumerator_next_file(enumerator, NULL, &error)) != NULL) {
+        const char *name = g_file_info_get_name(info);
+        GFileType type = g_file_info_get_file_type(info);
+
+        GFile *child_src = g_file_get_child(source, name);
+        GFile *child_dst = g_file_get_child(destination, name);
+
+        if (type == G_FILE_TYPE_DIRECTORY) {
+            continue;
+        } else {
+            // Copy individual files
+            success = g_file_copy(
+                child_src,
+                child_dst,
+                G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                NULL, NULL, NULL,
+                &error
+            );
+            if(error){
+                g_warning(  "Failed to copy file from '%s' to '%s'. "
+                        "Reason: %s",
+                        name,
+                        user_data_dir,
+                        error->message );   
+                g_error_free(error);
+                error = NULL;   
+            }
+        }
+
+        g_object_unref(child_src);
+        g_object_unref(child_dst);
+        g_object_unref(info);
+
+        if (!success) break;
+    }
+
+    g_object_unref(enumerator);
+    return success;
 }
 
 

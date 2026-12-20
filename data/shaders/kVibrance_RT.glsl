@@ -5,7 +5,7 @@
 //!TYPE float
 //!MINIMUM -100.0
 //!MAXIMUM 100.0
-0.0
+40.0
 
 //!PARAM VF_R
 //!TYPE float

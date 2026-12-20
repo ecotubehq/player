@@ -338,13 +338,14 @@ handle_changed(GSettings *settings, const gchar *key, gpointer data)
 	dlg->needs_mpv_reset |= g_strcmp0(key, "mpv-input-config-file") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "mpv-options") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "youtube-video-quality") == 0;
-	//dlg->needs_mpv_reset |= g_strcmp0(key, "youtube-audio-quality") == 0;
+	dlg->needs_mpv_reset |= g_strcmp0(key, "youtube-audio-quality") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "youtube-video-codec") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "youtube-video-output") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "mpv-use-vulkan") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "ecotube-computer-type") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "ecotube-audio-only") == 0;
 	dlg->needs_mpv_reset |= g_strcmp0(key, "ecotube-video-noise") == 0;
+	dlg->needs_mpv_reset |= g_strcmp0(key, "ecotube-video-processing") == 0;
 }
 
 static void
@@ -565,7 +566,7 @@ build_page(	const PreferencesDialogItem *items,
 		    
 
 
-		    const char *resolutions[] = { "144p", "240p", "360p", "480p", "720p", NULL };
+		    const char *resolutions[] = { "144p", "240p", "360p", "480p", NULL };
 		    GtkStringList *resolution_model = gtk_string_list_new (resolutions);
 		    data->pref_resolution = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (resolution_model), NULL));
 		    gtk_drop_down_set_selected (data->pref_resolution, 3);
@@ -611,9 +612,8 @@ build_page(	const PreferencesDialogItem *items,
 				(ADW_PREFERENCES_ROW(widget), label);
 			
 			GtkStringList *playback_modes = gtk_string_list_new((const char *[]){
-				"Powersave",
-				"Quality",
-				"Auto",
+				"Hi Quality",
+				"Very Hi Quality",
 				NULL
 			});				  								  
 			GtkDropDown *pref_playback = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (playback_modes), NULL));
@@ -639,42 +639,9 @@ build_page(	const PreferencesDialogItem *items,
 						"selected",
 						G_SETTINGS_BIND_DEFAULT );
 
-			g_signal_connect(pref_playback, "notify::selected", G_CALLBACK(on_playbak_t_changed), data);
+			//g_signal_connect(pref_playback, "notify::selected", G_CALLBACK(on_playbak_t_changed), data);
 			
 			
-			
-		}
-		if(type == ITEM_SEPARATOR_LABEL_BOX)
-		{
-			/*
-			widget = adw_action_row_new(); //adw_entry_row_new();
-			adw_preferences_row_set_title
-				(ADW_PREFERENCES_ROW(widget), label);
-			*/
-		}
-		if(type == ITEM_INFO_LABEL_BOX)
-		{
-			/*
-				GtkWidget *version_label;
-				char *current_yt_version = get_current_yt_dlp_version();
-
-				widget = adw_action_row_new();
-				adw_preferences_row_set_title
-					(ADW_PREFERENCES_ROW(widget), "");
-
-					
-				version_label = gtk_label_new(NULL);
-				char *markup;
-				markup = g_markup_printf_escaped("<span><b>\%s</b>\n%s - (yt-dlp v%s)</span>", label, VERSION, current_yt_version);
-				gtk_label_set_markup(GTK_LABEL(version_label), markup);
-				g_free(markup);
-			
-				gtk_widget_set_valign
-				(version_label, GTK_ALIGN_START);
-			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), version_label);
-				*/
-				
 			
 		}
 		if(type == ITEM_INFO_CLOSE_BOX){
@@ -683,53 +650,7 @@ build_page(	const PreferencesDialogItem *items,
                         G_CALLBACK (save_and_close_settings), dlg);	
             
 		}
-		if(type == ITEM_TYPE_COMBO_AUDIO)
-		{
-			/*
-			GtkWidget *pref_combo;
-			GtkListStore *liststore;
-			GtkCellRenderer *column;
 
-			widget = adw_action_row_new();
-			adw_preferences_row_set_title
-				(ADW_PREFERENCES_ROW(widget), label);
-
-			liststore = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
-			gtk_list_store_insert_with_values(liststore, NULL, -1,
-											  0, NULL,
-											  1, "Lo",
-											  -1);
-			gtk_list_store_insert_with_values(liststore, NULL, -1,
-											  0, NULL,
-											  1, "Hi",
-											  -1);
-									  
-			pref_combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(liststore));
-			g_object_unref(liststore);
-			column = gtk_cell_renderer_text_new();
-			gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(pref_combo), column, TRUE);
-			gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(pref_combo), column,
-										   "cell-background", 0,
-										   "text", 1,
-										   NULL);
-
-			gtk_combo_box_set_active(GTK_COMBO_BOX(pref_combo), 1);
-
-			gtk_widget_set_valign
-				(pref_combo, GTK_ALIGN_CENTER);
-			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), pref_combo);
-			adw_action_row_set_activatable_widget
-				(ADW_ACTION_ROW(widget), pref_combo);
-
-			g_settings_bind(	settings,
-						key,
-						pref_combo,
-						"active",
-						G_SETTINGS_BIND_DEFAULT );		
-			*/
-			
-		}
 		if(type == ITEM_TYPE_COMBO_OUTPUTV)
 		{
 			GtkWidget *pref_combo;
@@ -780,128 +701,7 @@ build_page(	const PreferencesDialogItem *items,
 			/**/
 			
 		}
-		if(type == ITEM_TYPE_COMBO_CODECV)
-		{
-			GtkWidget *pref_combo;
-			GtkListStore *liststore;
-			GtkCellRenderer *column;
 
-			widget = adw_action_row_new();
-			adw_preferences_row_set_title
-				(ADW_PREFERENCES_ROW(widget), label);
-
-			liststore = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
-			gtk_list_store_insert_with_values(liststore, NULL, -1,
-											  0, NULL,
-											  1, "av1",
-											  -1);	
-			gtk_list_store_insert_with_values(liststore, NULL, -1,
-											  0, NULL,
-											  1, "vp9",
-											  -1);
-			gtk_list_store_insert_with_values(liststore, NULL, -1,
-											  0, NULL,
-											  1, "h.264",
-											  -1);											  								  
-			pref_combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(liststore));
-			g_object_unref(liststore);
-			column = gtk_cell_renderer_text_new();
-			gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(pref_combo), column, TRUE);
-			gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(pref_combo), column,
-										   "cell-background", 0,
-										   "text", 1,
-										   NULL);
-
-			gtk_combo_box_set_active(GTK_COMBO_BOX(pref_combo), 1);
-
-			gtk_widget_set_valign
-				(pref_combo, GTK_ALIGN_CENTER);
-			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), pref_combo);
-			adw_action_row_set_activatable_widget
-				(ADW_ACTION_ROW(widget), pref_combo);
-
-			g_settings_bind(	settings,
-						key,
-						pref_combo,
-						"active",
-						G_SETTINGS_BIND_DEFAULT );		
-			/**/
-			
-		}		
-		if(type == ITEM_DEBAND_MODE)
-		{
-			/*
-			GtkWidget *switch_theather_mode;
-
-			widget = adw_action_row_new();
-			adw_preferences_row_set_title
-				(ADW_PREFERENCES_ROW(widget), label);
-
-			switch_theather_mode = gtk_switch_new();
-			gtk_widget_set_valign
-				(switch_theather_mode, GTK_ALIGN_CENTER);
-			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), switch_theather_mode);
-			adw_action_row_set_activatable_widget
-				(ADW_ACTION_ROW(widget), switch_theather_mode);
-
-			g_settings_bind(	settings,
-						key,
-						switch_theather_mode,
-						"active",
-						G_SETTINGS_BIND_DEFAULT );
-			*/
-			
-		}
-		if(type == ITEM_HDR_MODE)
-		{
-			/*
-			GtkWidget *switch_hdr_mode;
-
-			widget = adw_action_row_new();
-			adw_preferences_row_set_title
-				(ADW_PREFERENCES_ROW(widget), label);
-
-			switch_hdr_mode = gtk_switch_new();
-			gtk_widget_set_valign
-				(switch_hdr_mode, GTK_ALIGN_CENTER);
-			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), switch_hdr_mode);
-			adw_action_row_set_activatable_widget
-				(ADW_ACTION_ROW(widget), switch_hdr_mode);
-
-			g_settings_bind(	settings,
-						key,
-						switch_hdr_mode,
-						"active",
-						G_SETTINGS_BIND_DEFAULT );
-			*/
-			
-		}
-		/*if(type == ITEM_AUDIO_ONLY)
-		{
-			GtkWidget *switch_audio_only;
-
-			widget = adw_action_row_new();
-			adw_preferences_row_set_title
-				(ADW_PREFERENCES_ROW(widget), label);
-
-			switch_audio_only = gtk_switch_new();
-			gtk_widget_set_valign
-				(switch_audio_only, GTK_ALIGN_CENTER);
-			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), switch_audio_only);
-			adw_action_row_set_activatable_widget
-				(ADW_ACTION_ROW(widget), switch_audio_only);
-
-			g_settings_bind(	settings,
-						key,
-						switch_audio_only,
-						"active",
-						G_SETTINGS_BIND_DEFAULT );
-			
-		}*/
 		if(type == ITEM_VIDEO_PROCESSING)
 		{
 			GtkWidget *pref_combo;
@@ -915,11 +715,11 @@ build_page(	const PreferencesDialogItem *items,
 			liststore = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
 			gtk_list_store_insert_with_values(liststore, NULL, -1,
 											  0, NULL,
-											  1, "av1 Video",
+											  1, "Off",
 											  -1);
 			gtk_list_store_insert_with_values(liststore, NULL, -1,
 											  0, NULL,
-											  1, "vp9 / h.264.",
+											  1, "On",
 											  -1);
 								  								  
 			pref_combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(liststore));
@@ -946,37 +746,50 @@ build_page(	const PreferencesDialogItem *items,
 						"active",
 						G_SETTINGS_BIND_DEFAULT );	
 		}
-		if(type == ITEM_TYPE_COMBO_BUFFER)
+		if(type == ITEM_TYPE_COMBO_AUDIO)
 		{
-			/*
+			GtkWidget *pref_combo;
+			GtkListStore *liststore;
+			GtkCellRenderer *column;
+
 			widget = adw_action_row_new();
 			adw_preferences_row_set_title
 				(ADW_PREFERENCES_ROW(widget), label);
-			
-			GtkStringList *stream_buffer = gtk_string_list_new((const char *[]){
-				"Small",
-				"Large",
-				NULL
-			});				  								  
-			combo_pair->pref_combo = gtk_drop_down_new(G_LIST_MODEL(stream_buffer), NULL);
-			
-			
+
+			liststore = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
+			gtk_list_store_insert_with_values(liststore, NULL, -1,
+											  0, NULL,
+											  1, "Lo",
+											  -1);
+			gtk_list_store_insert_with_values(liststore, NULL, -1,
+											  0, NULL,
+											  1, "Hi",
+											  -1);
+								  								  
+			pref_combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(liststore));
+			g_object_unref(liststore);
+			column = gtk_cell_renderer_text_new();
+			gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(pref_combo), column, TRUE);
+			gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(pref_combo), column,
+										   "cell-background", 0,
+										   "text", 1,
+										   NULL);
+
+			gtk_combo_box_set_active(GTK_COMBO_BOX(pref_combo), 0);
 
 			gtk_widget_set_valign
-				(combo_pair->pref_combo, GTK_ALIGN_CENTER);
+				(pref_combo, GTK_ALIGN_CENTER);
 			adw_action_row_add_suffix
-				(ADW_ACTION_ROW(widget), combo_pair->pref_combo);
+				(ADW_ACTION_ROW(widget), pref_combo);
 			adw_action_row_set_activatable_widget
-				(ADW_ACTION_ROW(widget), combo_pair->pref_combo);
+				(ADW_ACTION_ROW(widget), pref_combo);
 
 			g_settings_bind(	settings,
 						key,
-						combo_pair->pref_combo,
-						"selected",
-						G_SETTINGS_BIND_DEFAULT );
-			*/
-			
-		}	
+						pref_combo,
+						"active",
+						G_SETTINGS_BIND_DEFAULT );	
+		}
 		/* End Added by Sako */
 
 		if(widget){
