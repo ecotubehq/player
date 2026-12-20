@@ -157,7 +157,7 @@ int update_yt_dlp_with_builtin(CelluloidMainWindow *window) {
     g_debug("Current version: %s\n", old_version);
     
     // Use yt-dlp's own update mechanism
-    char* command = g_strdup_printf("\"%s\" -U", user_path);
+    char* command = g_strdup_printf("\"%s\" --update-to nightly", user_path);
     
     g_debug("Running: %s\n", command);
     int result = system(command);
